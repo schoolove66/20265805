@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>뼈를 위한 노력 - 칼슘 수호 대모험</title>
+  <!-- SEO & Meta Tags -->
+  <meta name="description" content="뼈에 도움이 되는 칼슘 함유량을 예측하고 뼈와 근육을 튼튼하게 성장시키는 교육용 게임입니다.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts for retro/modern style -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Rain background for Game Over, styled conditionally -->
+  <div id="rain-container" class="hidden"></div>
+  <canvas id="rain-canvas"></canvas>
+
+  <div id="app-container">
+    
+    <!-- 1. START SCREEN -->
+    <section id="start-screen" class="screen active">
+      <div class="pixel-art-decor top-left"></div>
+      <div class="pixel-art-decor bottom-right"></div>
+      
+      <div class="title-container">
+        <h1 class="game-title">뼈를 위한 노력</h1>
+        <p class="game-subtitle">CALCIUM DEFENDER</p>
+      </div>
+
+      <div class="mascot-container">
+        <!-- Stage 1 Bone SVG (Pixel Art style) -->
+        <svg class="bone-mascot start-bone" viewBox="0 0 100 100">
+          <!-- Shadow -->
+          <ellipse cx="50" cy="85" rx="25" ry="5" fill="rgba(0,0,0,0.2)" />
+          <!-- Bone body -->
+          <rect x="44" y="30" width="12" height="40" fill="#f0f0f0" stroke="#333" stroke-width="4" />
+          <!-- Bone joints -->
+          <circle cx="40" cy="28" r="10" fill="#f0f0f0" stroke="#333" stroke-width="4" />
+          <circle cx="60" cy="28" r="10" fill="#f0f0f0" stroke="#333" stroke-width="4" />
+          <circle cx="40" cy="72" r="10" fill="#f0f0f0" stroke="#333" stroke-width="4" />
+          <circle cx="60" cy="72" r="10" fill="#f0f0f0" stroke="#333" stroke-width="4" />
+          <!-- Highlights -->
+          <rect x="46" y="32" width="3" height="36" fill="#fff" />
+          <circle cx="38" cy="26" r="4" fill="#fff" />
+        </svg>
+      </div>
+
+      <div class="instructions-panel">
+        <div class="instruction-title">🎮 게임 방법</div>
+        <ul>
+          <li>두 개의 음식 중 <strong class="highlight-yellow">칼슘 함유량이 더 높은 음식</strong>을 선택하세요! (제한시간 5초)</li>
+          <li>비슷한 칼슘 함유량을 맞추면 <span class="badge-difficulty bonus">난이도 상: 2점</span>을 획득합니다.</li>
+          <li>매 <span class="badge-round">5라운드마다 나오는 미니게임</span>에서 음식을 칼슘 순서대로 배열하면 <strong class="highlight-yellow">3점</strong>을 얻습니다.</li>
+          <li><span class="badge-health">건강 퀴즈</span>를 맞추면 칼슘 초기화를 방지해주는 <strong class="highlight-cyan">추가 기회 (방패)</strong>가 지급됩니다!</li>
+          <li><span class="danger-text">오답 시 점수가 전체 리셋</span>되며 기회가 없으면 게임이 종료됩니다! 10점 누적 시 뼈가 성장합니다.</li>
+        </ul>
+      </div>
+
+      <div class="slogan-banner">
+        "우리의 건강을 위해 건강한 식습관을 가집시다!"
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-pulse">게임 시작</button>
+    </section>
+
+    <!-- 2. GAME SCREEN (MAIN COMPARISON) -->
+    <section id="game-screen" class="screen">
+      <header class="game-header">
+        <div class="header-stat">
+          <span class="stat-label">ROUND</span>
+          <span id="txt-round" class="stat-val">1</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">SCORE</span>
+          <span id="txt-score" class="stat-val">0</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">SHIELD</span>
+          <span id="txt-shield" class="stat-val">🛡️ 0</span>
+        </div>
+      </header>
+
+      <!-- Timer Indicator -->
+      <div class="timer-container">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+
+      <!-- Character Stage Screen -->
+      <div class="character-display">
+        <div class="stage-badge" id="txt-bone-stage">뼈 성장 단계: 0단계</div>
+        
+        <div class="avatar-wrapper" id="avatar-wrapper">
+          <!-- SVGs will be injected or styled here dynamically based on score stage -->
+          <div id="bone-avatar" class="stage-0">
+            <!-- SVGs for Bone & Muscles in game.js or inline styling -->
+          </div>
+        </div>
+        <div class="sparkle-particles" id="sparkle-particles"></div>
+      </div>
+
+      <!-- Food Comparison Layout -->
+      <div class="comparison-container">
+        <div class="comparison-vs">VS</div>
+        
+        <!-- Food Card Left -->
+        <button class="food-card" id="food-left" data-index="0">
+          <div class="image-wrapper">
+            <img src="" id="img-food-left" alt="음식 A">
+          </div>
+          <div class="food-name" id="name-food-left">음식 A</div>
+        </button>
+
+        <!-- Food Card Right -->
+        <button class="food-card" id="food-right" data-index="1">
+          <div class="image-wrapper">
+            <img src="" id="img-food-right" alt="음식 B">
+          </div>
+          <div class="food-name" id="name-food-right">음식 B</div>
+        </button>
+      </div>
+
+      <div class="game-slogan-footer">
+        우리의 건강을 위해 건강한 식습관을 가집시다!
+      </div>
+    </section>
+
+    <!-- 3. MINI-GAME SCREEN (5TH ROUND REORDERING) -->
+    <section id="minigame-screen" class="screen">
+      <header class="game-header">
+        <div class="header-stat">
+          <span class="stat-label">BONUS ROUND</span>
+          <span class="stat-val-mini">미니게임</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">SCORE</span>
+          <span id="txt-mini-score" class="stat-val">0</span>
+        </div>
+      </header>
+
+      <div class="minigame-intro">
+        <h2>⚖️ 칼슘 함유량 순서 맞추기!</h2>
+        <p>아래 음식들을 <span class="highlight-yellow">칼슘 함유량이 적은 것부터 많은 순(오름차순)</span>으로 정렬하세요!</p>
+        <p class="minigame-tip">정렬 후 [정답 확인] 버튼을 누르세요. 모두 맞추면 <strong>3점</strong> 획득!</p>
+      </div>
+
+      <!-- Reordering Area -->
+      <div class="reorder-container" id="reorder-container">
+        <!-- Reorder Cards will be generated dynamically -->
+      </div>
+
+      <button id="btn-submit-order" class="btn btn-primary">정답 확인</button>
+    </section>
+
+    <!-- 4. HEALTH TRIVIA SCREEN -->
+    <section id="trivia-screen" class="screen">
+      <header class="game-header">
+        <div class="header-stat">
+          <span class="stat-label">BONUS TRIVIA</span>
+          <span class="stat-val-trivia">건강 퀴즈</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">SHIELD</span>
+          <span id="txt-trivia-shield" class="stat-val">🛡️ 0</span>
+        </div>
+      </header>
+
+      <div class="trivia-box">
+        <div class="trivia-icon">🛡️</div>
+        <h2>보너스 건강 퀴즈!</h2>
+        <p class="trivia-sub">문제를 맞추면 점수 리셋을 막아주는 <strong>추가 기회(방패)</strong>를 1개 얻습니다!</p>
+        
+        <div class="question-container">
+          <p id="trivia-question">질문이 여기에 표시됩니다.</p>
+        </div>
+
+        <div class="answers-grid" id="trivia-answers">
+          <!-- 4 Answer choices will be generated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GAME OVER SCREEN -->
+    <section id="gameover-screen" class="screen">
+      <div class="gameover-container">
+        <h1 class="gameover-title">뼈가 부러졌습니다!</h1>
+        <p class="gameover-subtitle">GAME OVER</p>
+
+        <!-- Broken Bone Mascot -->
+        <div class="broken-bone-container">
+          <svg class="broken-bone-svg" viewBox="0 0 120 100">
+            <!-- Broken Bone left part -->
+            <g class="bone-part-left">
+              <rect x="25" y="42" width="22" height="15" fill="#e0e0e0" stroke="#333" stroke-width="4" transform="rotate(-15 36 50)" />
+              <circle cx="20" cy="40" r="10" fill="#e0e0e0" stroke="#333" stroke-width="4" />
+              <circle cx="20" cy="58" r="10" fill="#e0e0e0" stroke="#333" stroke-width="4" />
+            </g>
+            <!-- Broken Bone right part -->
+            <g class="bone-part-right">
+              <rect x="73" y="44" width="22" height="15" fill="#e0e0e0" stroke="#333" stroke-width="4" transform="rotate(20 84 50)" />
+              <circle cx="100" cy="40" r="10" fill="#e0e0e0" stroke="#333" stroke-width="4" />
+              <circle cx="100" cy="58" r="10" fill="#e0e0e0" stroke="#333" stroke-width="4" />
+            </g>
+            <!-- Crack lines -->
+            <path d="M 45 42 L 53 45 L 48 50 L 58 52" stroke="#333" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path d="M 75 44 L 67 47 L 72 52 L 62 54" stroke="#333" stroke-width="4" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+
+        <div class="result-stats">
+          <div class="result-row">
+            <span>최종 점수:</span>
+            <strong id="txt-final-score">0점</strong>
+          </div>
+          <div class="result-row">
+            <span>최종 성장 단계:</span>
+            <strong id="txt-final-stage">0단계</strong>
+          </div>
+        </div>
+
+        <!-- Calcium Info Chart (Educational aspect) -->
+        <div class="calcium-info-panel">
+          <h3>📊 음식별 칼슘 함유량 정보 (100g 기준)</h3>
+          <p class="panel-subtitle">높은 순서대로 정렬되었습니다. 기억해서 다음 도전에 활용하세요!</p>
+          <div class="calcium-table-scroll">
+            <table class="calcium-table">
+              <thead>
+                <tr>
+                  <th>음식</th>
+                  <th>사진</th>
+                  <th>칼슘 함유량</th>
+                </tr>
+              </thead>
+              <tbody id="calcium-info-list">
+                <!-- Calcium info rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slogan-banner">
+          "우리의 건강을 위해 건강한 식습관을 가집시다!"
+        </div>
+
+        <button id="btn-restart" class="btn btn-accent btn-pulse">다시 도전하기</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Feedback Overlay (Correct / Wrong / Shield Alert) -->
+  <div id="feedback-overlay" class="feedback-overlay hidden">
+    <div class="feedback-content" id="feedback-content">
+      <div class="feedback-icon" id="feedback-icon">✔️</div>
+      <div class="feedback-text" id="feedback-text">정답입니다!</div>
+      <div class="feedback-score-added" id="feedback-score-added">+1점</div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
